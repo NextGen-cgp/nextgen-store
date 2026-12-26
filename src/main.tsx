@@ -10,7 +10,12 @@ function Store(){
  const [bag,set]=useState(restore)
  useEffect(()=>localStorage.setItem('bag',JSON.stringify(bag)),[bag])
  const update=(id:number,n:number)=>set(bag.map((v,i)=>id===i?Math.min(99,Math.max(0,n)):v))
- return <><header><strong>◩ NXG<span> / </span>Store</strong><small>COLECCIÓN 01　 •　 TECNOLOGÍA</small><a href="#bag">Mi carrito　{bag.reduce((a,b)=>a+b)}</a></header>
+ return <><header><strong>◩ NXG<span> / </span>Store</strong><small>COLECCIÓN 01　 •　 TECNOLOGÍA</small><a href="#bag">
+  <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+   <path d="M2 3h3l3 13h11M6 7l16-1-3 7H8"/>
+   <circle cx="10" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+   <circle cx="18" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+  </svg>Mi carrito　{bag.reduce((a,b)=>a+b)}</a></header>
  <main><section><label>NEXTGEN　 /　 SELECCIÓN</label><h1>Tu espacio, a tu ritmo<span>.</span></h1>
  <div className="grid">{products.map((p,i)=><article key={i}>
  <div style={{background:p.color}}><Product id={i}/></div>
