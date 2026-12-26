@@ -22,6 +22,7 @@ function Store(){
  <div>{euros(n*products[i].price)}<button onClick={()=>update(i,0)}>Eliminar</button></div></div>)}
  {!total(bag)&&<p>Tu carrito está vacío.</p>}
  <footer>Envío <b>Gratis</b></footer><footer className="total">Total <output>{euros(total(bag))}</output></footer>
+ <p>🚚 Envío gratuito en toda la península</p>
  <button className="reset" onClick={()=>set(initial)}>↺　Restablecer carrito</button><p>Simulación · Sin pagos reales</p></aside></main></>
 }
 createRoot(document.getElementById('root')!).render(<Store/>)
