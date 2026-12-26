@@ -1,0 +1,15 @@
+import {test,expect} from '@playwright/test'
+test('carrito persistente',async({page})=>{
+ await page.goto('./')
+ await expect(page.locator('article')).toHaveCount(6)
+ const total=page.locator('output')
+ await expect(total).toHaveText('100,00 €')
+ await page.getByLabel('Sumar',{exact:true}).click()
+ await page.reload()
+ await expect(total).toHaveText('200,00 €')
+ await page.getByText('Eliminar').click()
+ await page.getByLabel('Añadir Pulse Mini').click()
+ await expect(total).toHaveText('49,99 €')
+ await page.getByText('Restablecer carrito',{exact:false}).click()
+ await expect(total).toHaveText('100,00 €')
+})
