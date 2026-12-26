@@ -9,7 +9,7 @@ async function counter(page: Page, units: number) {
   await expect(cart).toHaveAccessibleName(new RegExp(`^Mi carrito\\s+${units}$`))
 }
 
-for (const width of [320, 360, 400, 401, 1440]) {
+for (const width of [320, 360, 400, 401, 800, 801, 1440]) {
   test(`CA-1/2/6 · icono, texto y contador a la derecha a ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height:800})
     await page.addInitScript(() => localStorage.setItem('bag', '[99,99,99,99,99,99]'))
@@ -24,6 +24,24 @@ for (const width of [320, 360, 400, 401, 1440]) {
     await expect(icon).toBeVisible()
     await expect(icon.locator('path')).toBeVisible()
     await expect(icon.locator('circle')).toHaveCount(2)
+    const drawing = await icon.evaluate(svg => {
+      const basket = svg.querySelector('path')!
+      const bounds = basket.getBoundingClientRect()
+      const wheels = Array.from(svg.querySelectorAll('circle'), wheel => wheel.getBoundingClientRect())
+        .sort((a,b) => a.left - b.left)
+      const painted = (part: SVGElement) => {
+        const style = getComputedStyle(part)
+        return part.checkVisibility({opacityProperty:true, visibilityProperty:true}) &&
+          ((style.stroke !== 'none' && parseFloat(style.strokeWidth) > 0 && Number(style.strokeOpacity) > 0) ||
+           (style.fill !== 'none' && Number(style.fillOpacity) > 0))
+      }
+      return {
+        painted: [basket, ...Array.from(svg.querySelectorAll('circle'))].every(painted),
+        wheelsBelow: wheels.every(w => w.width > 0 && w.top >= bounds.bottom &&
+          w.left >= bounds.left && w.right <= bounds.right) && wheels[0].right < wheels[1].left
+      }
+    })
+    expect(drawing).toEqual({painted:true, wheelsBelow:true})
     const geometry = await cart.evaluate(el => {
       const bar = el.closest('header')!
       const box = el.getBoundingClientRect()
@@ -55,6 +73,7 @@ for (const action of ['clic', 'Enter']) {
     const cart = link(page)
     await expect(cart).toHaveAttribute('href', '#bag')
     await expect(cart.locator('svg')).toHaveAttribute('aria-hidden', 'true')
+    await expect(cart.locator('svg')).toHaveAttribute('focusable', 'false')
     if (action === 'clic') await cart.locator('svg').click()
     else {
       await page.keyboard.press('Tab')
@@ -91,6 +110,24 @@ test('CA-4/6 · unidades por línea, eliminación, cero y reinicio', async ({pag
   await counter(page, 0)
   await page.getByRole('button', {name:/↺\s+Restablecer carrito/}).click()
   await counter(page, 1)
+})
+
+test('CA-4/6 · recuperación de datos corruptos y recálculo tras volver a cero', async ({page}) => {
+  await page.goto('./')
+  await counter(page, 1)
+  await page.evaluate(() => localStorage.setItem('bag', '{'))
+  await page.reload()
+  await counter(page, 1)
+  await expect(page.locator('output')).toHaveText('100,00 €')
+  await page.getByRole('button', {name:'Eliminar'}).click()
+  await counter(page, 0)
+  await expect(page.locator('output')).toHaveText('0,00 €')
+  await page.getByRole('button', {name:'Añadir Glide S'}).click()
+  await counter(page, 1)
+  await expect(page.locator('output')).toHaveText('50,00 €')
+  await page.reload()
+  await counter(page, 1)
+  await expect(page.locator('output')).toHaveText('50,00 €')
 })
 
 test('CA-4 · el límite de 99 se aplica por producto', async ({page}) => {
