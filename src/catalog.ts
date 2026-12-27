@@ -7,6 +7,12 @@ export const products = [
  {name:"Tempo Pro", kind:"Reloj", price:15900, color:"#ffc3df"}
 ]
 export const total=(cart:number[])=>products.reduce((sum,p,i)=>sum+p.price*cart[i],0)
+export const couponCode='NEXTGEN20'
+export const couponMinimum=5000
+export function discount(subtotal:number,code:string,otherPromotion=false){
+ return !otherPromotion && code===couponCode && subtotal>=couponMinimum
+  ? Math.round(subtotal*20/100) : 0
+}
 export const euros=(cents:number)=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(cents/100)
 export const initial=[1,0,0,0,0,0]
 export function restore(){

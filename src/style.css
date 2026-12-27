@@ -5,3 +5,16 @@ header a[href="#bag"] svg{vertical-align:middle;margin-right:6px}
 /* Compensa el ancho del icono y su separación para mantener la colección en su sitio. */
 @media(width > 800px){header a[href="#bag"]{margin-inline-start:-24px}}
 @media(max-width:400px){header a[href="#bag"]{padding-inline:6px}}
+.coupon{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:16px}
+.coupon label,.coupon [role=status]{grid-column:1/-1;color:#97330e}
+.coupon input{min-width:0;border:1px solid #767680;border-radius:12px;padding:8px;font:inherit}
+.coupon button{display:flex;align-items:center;gap:6px;padding:12px}
+.coupon button:hover{background:#a7350c}
+.coupon [role=status]{font-size:14px}
+.confirmed,.savings{color:#106447}
+.confirmed{display:block;padding:8px;background:#def6ec;border-radius:8px}
+.savings{margin:8px 0}
+@media(prefers-reduced-motion:no-preference){
+ .confirmed{animation:confirmCoupon 320ms ease-out}
+ @keyframes confirmCoupon{from{transform:translateY(4px);background:#abe6da}to{transform:translateY(0)}}
+}
